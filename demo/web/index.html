@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>video-deconstruct demo</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+    h1 { font-size: 22px; }
+    .drop { border: 2px dashed #999; border-radius: 12px; padding: 40px; text-align: center; cursor: pointer; }
+    .drop.drag { border-color: #2f80ed; background: rgba(47,128,237,.06); }
+    video { max-width: 100%; margin-top: 16px; border-radius: 8px; }
+    button { margin-top: 16px; padding: 10px 22px; font-size: 15px; border-radius: 8px; border: none; background: #2f80ed; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    pre { background: rgba(128,128,128,.12); padding: 16px; border-radius: 8px; overflow: auto; white-space: pre-wrap; }
+    .hint { color: #888; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>视频拆解反推 · demo</h1>
+  <p class="hint">上传一条视频，AI 低成本拆解出「镜头时间轴 + 风格 + 音频 + 节奏」结构化拆解包（零视频 token，只抽关键帧看图）。</p>
+  <div id="drop" class="drop">点击或拖拽视频到此处（MP4 / MOV）</div>
+  <input type="file" id="file" accept="video/*" hidden />
+  <video id="preview" controls muted hidden></video>
+  <div><button id="run" disabled>开始拆解</button></div>
+  <pre id="out" hidden></pre>
+
+  <script>
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('file');
+    const preview = document.getElementById('preview');
+    const runBtn = document.getElementById('run');
+    const out = document.getElementById('out');
+    let file = null;
+
+    drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('drag'); setFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', (e) => { setFile(e.target.files[0]); e.target.value = ''; });
+
+    function setFile(f) {
+      if (!f || !f.type.startsWith('video/')) { alert('请上传视频文件'); return; }
+      file = f;
+      drop.textContent = f.name;
+      preview.src = URL.createObjectURL(f);
+      preview.hidden = false;
+      runBtn.disabled = false;
+    }
+
+    runBtn.addEventListener('click', async () => {
+      if (!file) return;
+      runBtn.disabled = true;
+      runBtn.textContent = '拆解中（约 30-90 秒）…';
+      out.hidden = true;
+      try {
+        const fd = new FormData();
+        fd.append('video', file);
+        const res = await fetch('/api/deconstruct', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.msg || '拆解失败');
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = '拆解失败：' + (err.message || err);
+      } finally {
+        out.hidden = false;
+        runBtn.disabled = false;
+        runBtn.textContent = '重新拆解';
+      }
+    });
+  </script>
+</body>
+</html>

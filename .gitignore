@@ -1,0 +1,5 @@
+node_modules/
+*.log
+out.json
+.DS_Store
+.env

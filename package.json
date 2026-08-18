@@ -1,0 +1,57 @@
+{
+  "name": "video-deconstruct",
+  "version": "0.1.0",
+  "description": "把一条参考视频低成本拆解为「镜头时间轴 + 风格 + 音频 + 节奏」结构化拆解包（零视频 token，只抽关键帧交给多模态模型看图）",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "bin": {
+    "video-deconstruct": "./cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "cli",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "example:openai": "node examples/openai.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "video",
+    "deconstruct",
+    "shot-detection",
+    "scene-cut",
+    "multimodal",
+    "vision",
+    "ai",
+    "ffmpeg",
+    "storyboard",
+    "video-analysis"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "sharp": "^0.33.2"
+  },
+  "peerDependencies": {
+    "openai": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "openai": {
+      "optional": true
+    }
+  }
+}

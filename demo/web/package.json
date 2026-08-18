@@ -1,0 +1,15 @@
+{
+  "name": "video-deconstruct-web-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "video-deconstruct 的最小 Web 上传 demo",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.55.0"
+  }
+}
